@@ -1,258 +1,147 @@
-// Mock API for the logout exercise.
-// The API is complete — candidates don't need to change anything in this folder.
-//
-// Design: JWT access token in an HttpOnly cookie, a server-side session record
-// for every login, and a per-request check that the session hasn't been revoked.
+// Mock API for Marketly.
+// It behaves as documented in API.md. Candidates don't need to change anything in this folder.
 
 import express from 'express';
-import crypto from 'node:crypto';
 
 const PORT = 3000;
-const ACCESS_TTL_SECONDS = 10 * 60;
-const COOKIE_NAME = 'access';
-const SECRET = crypto.randomBytes(32).toString('hex'); // new secret on every server start
+const ACCESS_TOKEN = 'mk_demo_alice_7f3a9c'; // the token the app received at login
 
 // ---------------------------------------------------------------------------
 // Seed data
 // ---------------------------------------------------------------------------
-const USERS = [
-  { id: 'u1', username: 'alice', password: 'alice123', name: 'Alice Cohen', role: 'user' },
-  { id: 'u2', username: 'bob', password: 'bob123', name: 'Bob Levi', role: 'user' },
-  { id: 'u3', username: 'admin', password: 'admin123', name: 'Dana Admin', role: 'admin' },
-].map(({ password, ...u }) => ({ ...u, passwordHash: hashPassword(password) }));
-
-const SEED_ORDERS = [
-  { id: 41, ownerId: 'u1', item: 'Standing desk', total: 1890, status: 'Shipped' },
-  { id: 42, ownerId: 'u1', item: 'Ergonomic chair', total: 1250, status: 'Processing' },
-  { id: 43, ownerId: 'u1', item: '4K monitor', total: 1499, status: 'Delivered' },
-  { id: 51, ownerId: 'u2', item: 'Mechanical keyboard', total: 520, status: 'Delivered' },
-  { id: 52, ownerId: 'u2', item: 'Noise-cancelling headphones', total: 1199, status: 'Shipped' },
-  { id: 61, ownerId: 'u3', item: 'Server rack', total: 7400, status: 'Processing' },
+const PRODUCTS = [
+  { id: 'p-101', title: 'Lumo LED Desk Lamp', brand: 'Lumo', category: 'home', price: 39, rating: 4.5, reviewCount: 1204, emoji: '💡', tint: '#fdf3d8' },
+  { id: 'p-102', title: 'Arc Floor Lamp, Brass', brand: 'Halden', category: 'home', price: 129, rating: 4.2, reviewCount: 318, emoji: '🛋️', tint: '#f6ece2' },
+  { id: 'p-103', title: 'Nova X2 Smartphone', brand: 'Kestrel', category: 'electronics', price: 649, rating: 4.6, reviewCount: 2381, emoji: '📱', tint: '#e7eefc' },
+  { id: 'p-104', title: 'Pulse Buds Pro Earbuds', brand: 'Sonora', category: 'electronics', price: 129, rating: 4.3, reviewCount: 912, emoji: '🎧', tint: '#f1ecfb' },
+  { id: 'p-105', title: 'Volt 20K Power Bank', brand: 'Amperly', category: 'electronics', price: 49, rating: 4.7, reviewCount: 5120, emoji: '🔋', tint: '#e6f6ee' },
+  { id: 'p-106', title: 'Aero 14 Laptop', brand: 'Kestrel', category: 'electronics', price: 1199, rating: 4.4, reviewCount: 640, emoji: '💻', tint: '#e8edf3' },
+  { id: 'p-107', title: 'Trail Runner 3 Shoes', brand: 'Stride', category: 'shoes', price: 119, rating: 4.4, reviewCount: 1530, emoji: '👟', tint: '#fde9e4' },
+  { id: 'p-108', title: 'Glass Water Bottle, 750 ml', brand: 'Clearly', category: 'home', price: 24, rating: 4.1, reviewCount: 287, emoji: '🍶', tint: '#e4f4f7' },
+  { id: 'p-109', title: 'Classic Wool Blanket', brand: 'Halden', category: 'home', price: 89, rating: 4.8, reviewCount: 455, emoji: '🧶', tint: '#f4ece6' },
+  { id: 'p-110', title: 'Pour-Over Coffee Set', brand: 'Brewly', category: 'kitchen', price: 45, rating: 4.6, reviewCount: 873, emoji: '☕', tint: '#f1e9e1' },
+  { id: 'p-111', title: 'Cast Iron Skillet, 26 cm', brand: 'Forge & Co', category: 'kitchen', price: 59, rating: 4.9, reviewCount: 3302, emoji: '🍳', tint: '#ececec' },
+  { id: 'p-112', title: 'Yoga Mat, Non-Slip', brand: 'Stride', category: 'sports', price: 35, rating: 4.3, reviewCount: 699, emoji: '🧘', tint: '#e9f3e3' },
 ];
+
+const REVIEWS = {
+  'p-101': [
+    { author: 'Maya R.', stars: 5, text: 'Bright, warm light and the dimmer is smooth.' },
+    { author: 'Tom B.', stars: 4, text: 'Great lamp. The base is a little light.' },
+  ],
+  'p-103': [
+    { author: 'Noa K.', stars: 5, text: 'Battery easily lasts two days.' },
+    { author: 'Eli S.', stars: 4, text: 'Camera is great in daylight, average at night.' },
+    { author: 'Dana L.', stars: 5, text: 'Fast and the screen is gorgeous.' },
+  ],
+  'p-104': [{ author: 'Avi G.', stars: 4, text: 'Noise cancelling works well on the train.' }],
+  'p-105': [
+    { author: 'Ron M.', stars: 5, text: 'Charges my laptop too.' },
+    { author: 'Lior P.', stars: 5, text: 'Heavy but worth it.' },
+  ],
+  'p-107': [{ author: 'Shira T.', stars: 4, text: 'Comfortable from the first run.' }],
+  'p-110': [{ author: 'Gal A.', stars: 5, text: 'Makes a lovely cup.' }],
+  'p-111': [
+    { author: 'Yael D.', stars: 5, text: 'Will outlive me.' },
+    { author: 'Omer H.', stars: 5, text: 'Perfect sear every time.' },
+  ],
+};
 
 // ---------------------------------------------------------------------------
 // In-memory state
 // ---------------------------------------------------------------------------
-let sessions = new Map(); // sid -> { sid, userId, createdAt, lastSeenAt, revokedAt }
-let dev = freshDevState();
+let state = freshState();
 
-function freshDevState() {
-  return {
-    failLogout: false, // POST /auth/logout answers 503 and does nothing
-    slowApi: false, // GET /orders takes 2 seconds
-    lastToken: null, // the most recent access token issued (for "replay old cookie")
-    lastSid: null,
-  };
+function freshState() {
+  return { cart: [], address: null, subscribers: [] };
 }
 
-// ---------------------------------------------------------------------------
-// Helpers: passwords, JWT, cookies
-// ---------------------------------------------------------------------------
-// Only crypto.randomBytes and crypto.createHmac are used here, because StackBlitz's
-// in-browser Node runtime doesn't support everything (scrypt, base64url, timingSafeEqual).
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Mock password hashing: salted HMAC-SHA256. A real server uses a slow hash (bcrypt / Argon2id).
-function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
-  const hash = crypto.createHmac('sha256', salt).update(password).digest('hex');
-  return `${salt}:${hash}`;
+// Search takes longer for short queries (more rows to scan and rank).
+function searchDelayMs(query) {
+  const len = query.trim().length;
+  if (len === 0) return 300;
+  return Math.max(300, 3000 - 600 * len); // 1 char: 2.4 s, 2: 1.8 s, 3: 1.2 s, 4: 0.6 s, 5+: 0.3 s
 }
 
-function verifyPassword(password, stored) {
-  const [salt, hash] = stored.split(':');
-  return safeEqual(crypto.createHmac('sha256', salt).update(password).digest('hex'), hash);
+function cartView() {
+  const items = state.cart.map((line) => {
+    const p = PRODUCTS.find((x) => x.id === line.productId);
+    return { productId: line.productId, title: p?.title ?? line.productId, price: p?.price ?? 0, qty: line.qty };
+  });
+  return { items, count: items.reduce((n, i) => n + i.qty, 0) };
 }
-
-// Constant-time string comparison.
-function safeEqual(a, b) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-const toB64url = (b64) => b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const b64url = (text) => toB64url(Buffer.from(text, 'utf8').toString('base64'));
-const fromB64url = (s) =>
-  Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4), 'base64').toString('utf8');
-const hmac = (data) => toB64url(crypto.createHmac('sha256', SECRET).update(data).digest('base64'));
-const randomId = () => crypto.randomBytes(16).toString('hex');
-
-function signJwt(payload) {
-  const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const body = b64url(JSON.stringify(payload));
-  return `${header}.${body}.${hmac(`${header}.${body}`)}`;
-}
-
-function verifyJwt(token) {
-  if (typeof token !== 'string') return null;
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-  const [header, body, signature] = parts;
-  if (!safeEqual(signature, hmac(`${header}.${body}`))) return null;
-  try {
-    const payload = JSON.parse(fromB64url(body));
-    if (typeof payload.exp !== 'number' || payload.exp * 1000 < Date.now()) return null;
-    return payload;
-  } catch {
-    return null;
-  }
-}
-
-function parseCookies(header = '') {
-  return Object.fromEntries(
-    header
-      .split(';')
-      .map((c) => c.trim())
-      .filter(Boolean)
-      .map((c) => {
-        const i = c.indexOf('=');
-        return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))];
-      }),
-  );
-}
-
-function isLocalHost(req) {
-  const host = (req.headers.host || '').split(':')[0];
-  return host === 'localhost' || host === '127.0.0.1';
-}
-
-function cookieAttributes(req, maxAge) {
-  // Secure everywhere except plain http://localhost during local development.
-  const secure = isLocalHost(req) ? '' : '; Secure';
-  return `; HttpOnly${secure}; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
-}
-
-const publicUser = (u) => ({ id: u.id, username: u.username, name: u.name, role: u.role });
-
-// Validates an access token the same way for real requests and for "replay".
-function authenticateToken(token) {
-  const payload = verifyJwt(token);
-  if (!payload) return { ok: false, reason: 'Missing, invalid or expired token' };
-  const session = sessions.get(payload.sid);
-  if (!session) return { ok: false, reason: 'Unknown session' };
-  if (session.revokedAt) return { ok: false, reason: 'Session was revoked (logged out)' };
-  const user = USERS.find((u) => u.id === payload.sub);
-  if (!user) return { ok: false, reason: 'Unknown user' };
-  session.lastSeenAt = Date.now();
-  return { ok: true, user, session };
-}
-
-function requireAuth(req, res, next) {
-  const token = parseCookies(req.headers.cookie)[COOKIE_NAME];
-  const result = authenticateToken(token);
-  if (!result.ok) return res.status(401).json({ error: result.reason });
-  req.user = result.user;
-  req.session = result.session;
-  next();
-}
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------------------
 // App
 // ---------------------------------------------------------------------------
 const app = express();
-app.use(express.json());
-app.use((req, res, next) => {
-  res.setHeader('Cache-Control', 'no-store');
+app.use(express.json()); // parses bodies sent as Content-Type: application/json
+
+// --- interviewer tools (no auth) ----------------------------------------------
+app.get('/api/dev/state', (req, res) => {
+  res.json({ cart: cartView(), address: state.address, subscribers: state.subscribers });
+});
+app.post('/api/dev/reset', (req, res) => {
+  state = freshState();
+  res.json({ ok: true });
+});
+
+// --- auth: every other /api route needs the access token ---------------------------
+const api = express.Router();
+api.use(async (req, res, next) => {
+  await sleep(150);
+  if (req.headers.authorization !== `Bearer ${ACCESS_TOKEN}`) {
+    return res.status(401).json({ error: 'Missing or invalid access token' });
+  }
   next();
 });
 
-const api = express.Router();
+api.get('/products', async (req, res) => {
+  const query = String(req.query.q ?? '');
+  await sleep(searchDelayMs(query));
+  const q = query.trim().toLowerCase();
+  const products = q
+    ? PRODUCTS.filter((p) => [p.title, p.brand, p.category].some((f) => f.toLowerCase().includes(q)))
+    : PRODUCTS;
+  res.json({ query, products });
+});
 
-// --- Auth ------------------------------------------------------------------
-api.post('/auth/login', (req, res) => {
-  const { username, password } = req.body ?? {};
-  const user = USERS.find((u) => u.username === String(username ?? '').toLowerCase().trim());
-  if (!user || !verifyPassword(String(password ?? ''), user.passwordHash)) {
-    return res.status(401).json({ error: 'Wrong username or password' });
+api.get('/products/:id/reviews', (req, res) => {
+  if (!PRODUCTS.some((p) => p.id === req.params.id)) return res.status(404).json({ error: 'Unknown product' });
+  res.json({ productId: req.params.id, reviews: REVIEWS[req.params.id] ?? [] });
+});
+
+api.get('/cart', (req, res) => res.json(cartView()));
+
+api.post('/cart/items', async (req, res) => {
+  await sleep(250);
+  const productId = req.body?.productId;
+  if (!PRODUCTS.some((p) => p.id === productId)) return res.status(400).json({ error: 'productId is required' });
+  const line = state.cart.find((l) => l.productId === productId);
+  if (line) line.qty += 1;
+  else state.cart.push({ productId, qty: 1 });
+  res.status(201).json(cartView());
+});
+
+api.get('/address', (req, res) => res.json({ address: state.address }));
+
+api.put('/address', (req, res) => {
+  const { street, city, zip } = req.body ?? {};
+  if (![street, city, zip].every((v) => typeof v === 'string' && v.trim())) {
+    return res.status(400).json({ error: 'street, city and zip are required' });
   }
-
-  const sid = randomId();
-  const now = Date.now();
-  sessions.set(sid, { sid, userId: user.id, createdAt: now, lastSeenAt: now, revokedAt: null });
-
-  const token = signJwt({
-    sub: user.id,
-    sid,
-    role: user.role,
-    iat: Math.floor(now / 1000),
-    exp: Math.floor(now / 1000) + ACCESS_TTL_SECONDS,
-  });
-  dev.lastToken = token;
-  dev.lastSid = sid;
-
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}${cookieAttributes(req, ACCESS_TTL_SECONDS)}`);
-  res.json({ user: publicUser(user) });
+  state.address = { street: street.trim(), city: city.trim(), zip: zip.trim() };
+  res.json({ address: state.address });
 });
 
-api.get('/auth/session', requireAuth, (req, res) => {
-  res.json({ user: publicUser(req.user) });
-});
-
-api.post('/auth/logout', (req, res) => {
-  if (dev.failLogout) {
-    return res.status(503).json({ error: 'Service unavailable (simulated by the dev panel)' });
-  }
-  const token = parseCookies(req.headers.cookie)[COOKIE_NAME];
-  const payload = verifyJwt(token);
-  if (payload) {
-    const session = sessions.get(payload.sid);
-    if (session && !session.revokedAt) session.revokedAt = Date.now();
-  }
-  // Clear the cookie with the same name and attributes it was set with.
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=${cookieAttributes(req, 0)}`);
-  res.status(204).end();
-});
-
-api.all('/auth/logout', (req, res) => {
-  res.setHeader('Allow', 'POST');
-  res.status(405).json({ error: 'Method not allowed. Logout only accepts POST.' });
-});
-
-// --- Orders ----------------------------------------------------------------
-api.get('/orders', requireAuth, async (req, res) => {
-  if (dev.slowApi) await sleep(2000);
-  res.json({ orders: SEED_ORDERS.filter((o) => o.ownerId === req.user.id).map(({ ownerId, ...o }) => o) });
-});
-
-// --- Dev panel (interviewer tools; not part of the real API) ---------------
-function devState() {
-  const s = dev.lastSid ? sessions.get(dev.lastSid) : null;
-  const u = s ? USERS.find((x) => x.id === s.userId) : null;
-  return {
-    failLogout: dev.failLogout,
-    slowApi: dev.slowApi,
-    lastSession: s
-      ? { user: u.username, status: s.revokedAt ? 'revoked' : 'active', createdAt: s.createdAt }
-      : null,
-    activeSessions: [...sessions.values()].filter((x) => !x.revokedAt).length,
-  };
-}
-
-api.get('/dev/state', (req, res) => res.json(devState()));
-
-api.post('/dev/settings', (req, res) => {
-  const { failLogout, slowApi } = req.body ?? {};
-  if (typeof failLogout === 'boolean') dev.failLogout = failLogout;
-  if (typeof slowApi === 'boolean') dev.slowApi = slowApi;
-  res.json(devState());
-});
-
-// Simulates an attacker who copied the access cookie before logout and calls GET /orders with it.
-api.post('/dev/replay', (req, res) => {
-  if (!dev.lastToken) return res.json({ status: 'none', message: 'No one has logged in yet.' });
-  const result = authenticateToken(dev.lastToken);
-  if (!result.ok) return res.json({ status: 401, message: result.reason });
-  const count = SEED_ORDERS.filter((o) => o.ownerId === result.user.id).length;
-  return res.json({ status: 200, message: `Still works: returned ${count} orders for ${result.user.username}` });
-});
-
-api.post('/dev/reset', (req, res) => {
-  sessions = new Map();
-  dev = freshDevState();
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=${cookieAttributes(req, 0)}`);
-  res.json(devState());
+api.post('/newsletter', async (req, res) => {
+  await sleep(400);
+  const email = req.body?.email;
+  if (typeof email !== 'string' || !email.includes('@')) return res.status(400).json({ error: 'A valid email is required' });
+  if (!state.subscribers.includes(email)) state.subscribers.push(email);
+  res.status(201).json({ ok: true, email });
 });
 
 app.use('/api', api);

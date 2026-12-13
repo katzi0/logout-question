@@ -1,8 +1,8 @@
 {
-  "name": "logout-question",
+  "name": "marketly-debug",
   "version": "1.0.0",
   "private": true,
-  "description": "Interview exercise: implement logout in an Angular SPA with a cookie-based session.",
+  "description": "Interview exercise: debug a small Angular store with the browser DevTools (Network tab + debugger).",
   "scripts": {
     "start": "concurrently -k -n api,web -c blue,magenta \"npm:api\" \"npm:web\"",
     "api": "node server/index.mjs",

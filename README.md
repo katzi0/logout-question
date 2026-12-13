@@ -1,45 +1,25 @@
-# Logout exercise
+# Marketly: bug tickets
 
-A small Angular app where users log in and see their orders. Login works. **Logout doesn't.**
+Marketly is a small online store (Angular 21 + a mock API). Support has sent us five tickets.
 
-## Your task
+**Your task:** for each ticket, **reproduce it, find the root cause with the browser DevTools, and explain it** before you change any code. Then fix as many as you can. Please think out loud: how you look for the cause matters more to us than how many you fix.
 
-> Clicking **Log out** doesn't do anything yet. Implement logout so the user is fully logged out.
+## Tickets
 
-Start in `src/app/core/auth.service.ts` → `logout()`. You can change any file under `src/`.
+1. **"I typed `lamp` in the search box and got headphones and power banks."**
+2. **"I clicked Add to cart once and the cart counter jumped to 2."**
+3. **"Saving my delivery address always says 'Please check the fields', but every field is filled in."**
+4. **"Every product says 'No reviews yet', even products with thousands of ratings."**
+5. **"The newsletter box flickers and nothing happens. My email shows up in the address bar."**
 
-Talk through what you're doing as you go. When you think you're done, tell the interviewer how you'd convince yourself it works.
+## Before you start
 
-## Running it
+- **Open the app in its own browser tab** (the "Open in new tab" button above the preview), then open the DevTools there (F12 or Cmd+Option+I).
+- The API is documented in [`server/API.md`](server/API.md). It is behaving as documented.
+- Type in the search box at a normal speed.
+- You can use any tool you like: Network tab, Sources and breakpoints, the Console, Google.
 
-- **StackBlitz:** it installs and starts by itself. When the preview appears, **open it in a new tab** (the button in the preview, or the prompt in the app). The login cookie can't be stored inside the editor's preview frame.
-- **Locally:** `npm install` then `npm start`, and open http://localhost:4200.
+## Project
 
-`npm start` runs two things: the Angular app and a small mock API on port 3000. The app calls the API through `/api`.
-
-### Test users
-
-| Username | Password |
-|---|---|
-| `alice` | `alice123` |
-| `bob` | `bob123` |
-| `admin` | `admin123` |
-
-## How the app works
-
-- **Login:** `POST /api/auth/login`. The server answers with the user in the body and sets an `access` cookie holding a JWT. The cookie is **HttpOnly**, so JavaScript can't read it; the browser sends it with every `/api` request.
-- **Who's logged in:** `GET /api/auth/session` returns the current user, or `401`.
-- **Orders:** `GET /api/orders` returns the logged-in user's orders.
-- **Logout:** `POST /api/auth/logout` exists on the server and works.
-
-| File | What it does |
-|---|---|
-| `src/app/core/auth.service.ts` | Auth state (signals), login, session check, **logout** |
-| `src/app/core/orders.store.ts` | The current user's orders, kept in memory |
-| `src/app/core/auth.guard.ts` | Route guard for the logged-in pages |
-| `src/app/core/unauthorized.interceptor.ts` | Sends the user to `/login` when the API answers `401` |
-| `src/app/shell/shell.ts` | Header with the **Log out** button |
-| `src/app/pages/…` | Login, dashboard and account pages |
-| `server/index.mjs` | Mock API. You don't need to change it. |
-
-The **Interviewer tools** box in the corner is for the interviewer. You can ignore it.
+- `npm start` runs the API (port 3000) and the Angular dev server (port 4200, proxies `/api`).
+- App code: `src/app/`. You shouldn't need to touch `server/` or `src/app/dev/` (the interviewer's panel).

@@ -4,7 +4,7 @@
   "cli": { "analytics": false },
   "newProjectRoot": "projects",
   "projects": {
-    "logout-question": {
+    "marketly-debug": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -27,7 +27,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "development": { "buildTarget": "logout-question:build:development" }
+            "development": { "buildTarget": "marketly-debug:build:development" }
           },
           "defaultConfiguration": "development"
         }
