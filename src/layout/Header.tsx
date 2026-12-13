@@ -1,9 +1,13 @@
-import { useCart } from '../shared/cart';
-import { useSearch } from '../shared/search';
+import { auth } from '../api/auth';
+import { useCartCount } from '../cart/cart';
 
-export function Header() {
-  const { query, setQuery } = useSearch();
-  const { count } = useCart();
+interface Props {
+  query: string;
+  onQueryChange: (query: string) => void;
+}
+
+export function Header({ query, onQueryChange }: Props) {
+  const count = useCartCount();
 
   return (
     <header className="header">
@@ -13,13 +17,16 @@ export function Header() {
         </a>
         <label className="search">
           <span className="sr-only">Search products</span>
-          <input type="search" placeholder="Search Marketly" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" placeholder="Search Marketly" value={query} onChange={(e) => onQueryChange(e.target.value)} />
         </label>
+        <span className="user">Hi, {auth.userName}</span>
         <div className="cart" aria-live="polite">
           <span className="cart-icon" aria-hidden="true">
             🛒
           </span>
-          <span className="cart-count">{count}</span>
+          <span className="cart-count" data-testid="cart-count">
+            {count}
+          </span>
           <span className="cart-label">Cart</span>
         </div>
       </div>

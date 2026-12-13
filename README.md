@@ -1,42 +1,25 @@
-# Catalog exercise (React)
+# Marketly: bug tickets
 
-**Marketly** is an online store. The catalog page shows a grid of product cards.
+Marketly is a small online store (React 19 + Vite + a mock API). Support has sent us five tickets.
 
-Every card already shows what all products have in common: image, title, brand, rating, price, delivery and stock. But each **product type** also has its own information, and that part isn't shown yet. For example:
+**Your task:** for each ticket, **reproduce it, find the root cause with the browser DevTools, and explain it** before you change any code. Then fix as many as you can. Please think out loud: how you look for the cause matters more to us than how many you fix.
 
-- **Electronics** have battery options. Show them as chips (with their own look), and picking one should change the price.
-- **Shoes** have sizes. Show a size picker, where sizes that are out of stock can't be picked.
-- **Books** come in formats (hardcover, paperback, e-book…), each with its own price.
-- **Groceries** have a weight, an organic label, a best-before date…
+## Tickets
 
-The catalog keeps growing: other teams add new product types all the time.
+1. **"I typed `lamp` in the search box and got headphones and power banks."**
+2. **"I clicked Add to cart once and the cart counter jumped to 2."**
+3. **"Saving my delivery address always says 'Please check the fields', but every field is filled in."**
+4. **"Every product says 'No reviews yet', even products with thousands of ratings."**
+5. **"The newsletter box flickers and nothing happens. My email shows up in the address bar."**
 
-## Your task
+## Before you start
 
-1. **Explain your approach first** (about 5 minutes). How will the card show different information for each product type? How do you model the data? What happens when a new type is added?
-2. **Implement it.** Start with **electronics** and **shoes**, then add more types if you have time.
+- **Open the app in its own browser tab** (the "Open in new tab" button above the preview), then open the DevTools there (F12 or Cmd+Option+I).
+- The API is documented in [`server/API.md`](server/API.md). It is behaving as documented.
+- Type in the search box at a normal speed.
+- You can use any tool you like: Network tab, Sources and breakpoints, the Console, Google.
 
-You decide what the type-specific part shows and how it looks. The data has more fields than you need; pick what's useful. You can change any file under `src/` except `src/dev/`.
+## Project
 
-Talk through your decisions as you go.
-
-## Running it
-
-- **StackBlitz:** it installs and starts by itself.
-- **Locally:** `npm install`, then `npm run dev`, and open the URL it prints.
-
-## Where things are
-
-| File | What it does |
-|---|---|
-| `src/catalog/mock-data.ts` | **What the API returns.** Look here to see each type's `details`. |
-| `src/catalog/product.model.ts` | The `Product` type. Shared fields are typed; `details` is `unknown`. |
-| `src/catalog/catalog-api.ts` | Fake API (`GET /api/products`) |
-| `src/catalog/CatalogPage.tsx` | The grid |
-| `src/catalog/ProductCard.tsx` | The card. Look for `TODO: type-specific details`. |
-| `src/shared/cart.tsx` | Cart (the count in the header) |
-| `src/styles.css` | Global styles. There are ready-made `.chip`, `.badge` and `.swatch` classes at the top; use them or don't. |
-
-The app uses React 19, TypeScript and Vite. There's no state library; use plain React or add what you need.
-
-The **Interviewer tools** box in the corner is for the interviewer. You can ignore it.
+- `npm start` runs the API (port 3000) and the Vite dev server (port 5173, proxies `/api`).
+- App code: `src/`. You shouldn't need to touch `server/` or `src/dev/` (the interviewer's panel).

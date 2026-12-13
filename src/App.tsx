@@ -1,22 +1,28 @@
-import { CatalogPage } from './catalog/CatalogPage';
-import { DevPanel } from './dev/DevPanel';
-import { DevSettingsProvider } from './dev/dev-settings';
+import { useState } from 'react';
+import { ToastProvider } from './layout/toast';
+import { CartProvider } from './cart/cart';
 import { Header } from './layout/Header';
-import { CartProvider } from './shared/cart';
-import { SearchProvider } from './shared/search';
+import { CatalogPage } from './catalog/CatalogPage';
+import { AddressForm } from './account/AddressForm';
+import { Newsletter } from './layout/Newsletter';
+import { DevPanel } from './dev/DevPanel';
 
 export function App() {
+  const [query, setQuery] = useState('');
+
   return (
-    <DevSettingsProvider>
+    <ToastProvider>
       <CartProvider>
-        <SearchProvider>
-          <Header />
-          <main className="page">
-            <CatalogPage />
-          </main>
-          <DevPanel />
-        </SearchProvider>
+        <Header query={query} onQueryChange={setQuery} />
+        <main className="page">
+          <CatalogPage query={query} />
+          <aside>
+            <AddressForm />
+          </aside>
+        </main>
+        <Newsletter />
+        <DevPanel />
       </CartProvider>
-    </DevSettingsProvider>
+    </ToastProvider>
   );
 }
