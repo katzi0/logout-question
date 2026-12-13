@@ -23,7 +23,13 @@ export function AddressForm() {
     event.preventDefault();
     setStatus('saving');
     try {
-      const response = await apiFetch('/api/address', { method: 'PUT', body: JSON.stringify(address) });
+      // FIX (ticket 3): say the body is JSON. Without the header, fetch sends a string body as
+      // text/plain, the API doesn't parse it, and answers 400.
+      const response = await apiFetch('/api/address', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(address),
+      });
       if (!response.ok) throw new Error(`Save failed with ${response.status}`);
       setStatus('saved');
     } catch {

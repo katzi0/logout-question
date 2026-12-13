@@ -41,6 +41,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
 
     window.addEventListener('cart:add', onAdd);
+    // FIX (ticket 2): remove the listener in the cleanup. Without it, every time the effect runs again
+    // another listener is added. In dev, StrictMode runs effects twice on mount, so there were two
+    // listeners and every click sent two POSTs.
+    return () => window.removeEventListener('cart:add', onAdd);
   }, [toast]);
 
   return <CartCountContext.Provider value={count}>{children}</CartCountContext.Provider>;

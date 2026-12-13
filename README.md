@@ -1,5 +1,7 @@
 # Marketly: bug tickets
 
+> **Interviewer branch: all five bugs are fixed here.** See [`SOLUTION.md`](SOLUTION.md). Candidates use the `debug-react` branch.
+
 Marketly is a small online store (React 19 + Vite + a mock API). Support has sent us five tickets.
 
 **Your task:** for each ticket, **reproduce it, find the root cause with the browser DevTools, and explain it** before you change any code. Then fix as many as you can. Please think out loud: how you look for the cause matters more to us than how many you fix.

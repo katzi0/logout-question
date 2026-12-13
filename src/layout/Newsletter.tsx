@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { apiJson } from '../api/client';
 
 export function Newsletter() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
-  function subscribe() {
+  function subscribe(event: FormEvent) {
+    // FIX (ticket 5): stop the browser's default form submit, which reloaded the page (GET /?email=…)
+    // and cancelled our request.
+    event.preventDefault();
     apiJson('/api/newsletter', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -16,7 +19,7 @@ export function Newsletter() {
   return (
     <footer className="footer">
       <div className="footer-inner">
-        <form className="newsletter" onSubmit={() => subscribe()}>
+        <form className="newsletter" onSubmit={subscribe}>
           <label htmlFor="nl-email">Get our best deals by email</label>
           <input
             id="nl-email"
