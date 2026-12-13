@@ -13,7 +13,7 @@ Every fix is marked `// FIX (ticket N)` in the code. Diff against the candidate 
 ## Wrong or partial fixes to watch for
 - **Ticket 1 with only `debounceTime`:** fewer requests, but the race is still there. Type with pauses of about 400 ms and it shows again.
 - **Ticket 1 with `mergeMap` / `concatMap`:** `concatMap` gives the right final result but waits for every old request; `mergeMap` changes nothing.
-- **Ticket 2 by disabling the button** or adding `take(1)`: hides the symptom; the cause (two subscriptions) stays.
+- **Ticket 2 by disabling the button while saving** or adding `take(1)`: changes nothing, because one click still subscribes twice. Good probe: "why does subscribing send a request?" (cold vs. hot observables).
 - **Ticket 3 by changing the server** to accept text/plain: works, but the API is documented as JSON. Ask "who should change?"
 - **Ticket 4 by removing `catchError`:** the error shows, but reviews still fail. Or adding the header by hand in the reviews service: fixes one call, not the rule.
 - **Ticket 5 by changing the button to `type="button"`:** then Enter no longer submits.
