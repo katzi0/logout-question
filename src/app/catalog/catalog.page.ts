@@ -36,12 +36,11 @@ export class CatalogPage implements OnInit {
   }
 
   protected addToCart(product: Product): void {
-    const request$ = this.cart.add(product.id);
-
-    // Let the user know it worked.
-    request$.subscribe(() => this.toast.show(`Added “${product.title}” to your cart`));
-
-    // Keep the header badge in sync with the server.
-    request$.subscribe((cart) => this.cart.count.set(cart.count));
+    // FIX (ticket 2): HttpClient observables are cold. Every subscribe sends the request again,
+    // so two subscribes meant two POSTs. Subscribe once and do both things there.
+    this.cart.add(product.id).subscribe((cart) => {
+      this.cart.count.set(cart.count);
+      this.toast.show(`Added “${product.title}” to your cart`);
+    });
   }
 }

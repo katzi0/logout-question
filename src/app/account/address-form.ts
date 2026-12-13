@@ -41,7 +41,9 @@ export class AddressForm implements OnInit {
     const address: Address = { street: this.street, city: this.city, zip: this.zip };
     this.status.set('saving');
 
-    this.http.put<{ address: Address }>('/api/address', JSON.stringify(address)).subscribe({
+    // FIX (ticket 3): pass the object. HttpClient serializes it and sends Content-Type: application/json.
+    // A pre-stringified body went out as text/plain, so the API never parsed it and answered 400.
+    this.http.put<{ address: Address }>('/api/address', address).subscribe({
       next: () => this.status.set('saved'),
       error: () => this.status.set('error'),
     });
