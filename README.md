@@ -2,7 +2,7 @@
 
 Marketly is a small online store (Angular 21 + a mock API). Support has sent us five tickets.
 
-**Your task:** for each ticket, **reproduce it, find the root cause with the browser DevTools, and explain it** before you change any code. Then fix as many as you can. Please think out loud: how you look for the cause matters more to us than how many you fix.
+**Your task:** for each ticket, **reproduce it and explain it** before you change any code. Then fix as many as you can. Please think out loud: how you look for the cause matters more to us than how many you fix.
 
 ## Tickets
 
