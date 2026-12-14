@@ -2,8 +2,12 @@
 // It behaves as documented in API.md. Candidates don't need to change anything in this folder.
 
 import express from 'express';
+import http from 'node:http';
 
 const PORT = 3000;
+// The app's dev server port (4200 Angular, 5173 Vite), passed by `npm run api`.
+// The API waits for it, so StackBlitz's preview opens the app and not the API.
+const WEB_PORT = Number(process.argv[2]) || 0;
 const ACCESS_TOKEN = 'mk_demo_alice_7f3a9c'; // the token the app received at login
 
 // ---------------------------------------------------------------------------
@@ -147,4 +151,31 @@ api.post('/newsletter', async (req, res) => {
 app.use('/api', api);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
-app.listen(PORT, () => console.log(`Mock API listening on http://localhost:${PORT}`));
+// Someone opened the API's port in the browser: point them to the app.
+app.get('/', (req, res) => {
+  res.type('html').send(
+    `<p style="font: 16px system-ui; margin: 40px">This is the Marketly mock API (port ${PORT}). ` +
+      `The app runs on port ${WEB_PORT || 'of the dev server'}: choose that port in the preview's port menu.</p>`,
+  );
+});
+
+startWhenAppIsUp();
+
+async function startWhenAppIsUp() {
+  if (WEB_PORT) {
+    const deadline = Date.now() + 180_000;
+    while (Date.now() < deadline && !(await isListening(WEB_PORT))) await sleep(500);
+  }
+  app.listen(PORT, () => console.log(`Mock API listening on http://localhost:${PORT}`));
+}
+
+function isListening(port) {
+  return new Promise((resolve) => {
+    const req = http.get({ host: 'localhost', port, path: '/', timeout: 1000 }, (res) => {
+      res.resume();
+      resolve(true);
+    });
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => resolve(false));
+  });
+}
