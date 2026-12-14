@@ -16,10 +16,9 @@ Marketly is a small online store (Angular 21 + a mock API). Support has sent us 
 
 ## Before you start
 
-- **Open the app in its own browser tab** (the "Open in new tab" button above the preview), then open the DevTools there (F12 or Cmd+Option+I).
+- **Open the app in its own browser tab** (the "Open in new tab" button above the preview).
 - The API is documented in [`server/API.md`](server/API.md). It is behaving as documented.
 - Type in the search box at a normal speed.
-- You can use any tool you like: Network tab, Sources and breakpoints, the Console, Google.
 
 ## Project
 
