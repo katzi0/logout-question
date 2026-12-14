@@ -38,10 +38,8 @@ export class CatalogPage implements OnInit {
   protected addToCart(product: Product): void {
     const request$ = this.cart.add(product.id);
 
-    // Let the user know it worked.
     request$.subscribe(() => this.toast.show(`Added “${product.title}” to your cart`));
 
-    // Keep the header badge in sync with the server.
     request$.subscribe((cart) => this.cart.count.set(cart.count));
   }
 }

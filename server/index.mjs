@@ -62,11 +62,10 @@ function freshState() {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Search takes longer for short queries (more rows to scan and rank).
 function searchDelayMs(query) {
   const len = query.trim().length;
   if (len === 0) return 300;
-  return Math.max(300, 3000 - 600 * len); // 1 char: 2.4 s, 2: 1.8 s, 3: 1.2 s, 4: 0.6 s, 5+: 0.3 s
+  return Math.max(300, 3000 - 600 * len);
 }
 
 function cartView() {
@@ -81,7 +80,7 @@ function cartView() {
 // App
 // ---------------------------------------------------------------------------
 const app = express();
-app.use(express.json()); // parses bodies sent as Content-Type: application/json
+app.use(express.json());
 
 // --- interviewer tools (no auth) ----------------------------------------------
 app.get('/api/dev/state', (req, res) => {
