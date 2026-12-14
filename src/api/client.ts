@@ -4,7 +4,6 @@ import { auth } from './auth';
 export function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
 
-  // Never send our token to third-party URLs.
   // FIX (ticket 4): compare the resolved origin and path, not the raw string.
   // Reviews use a full URL (http://host/api/...), which failed startsWith('/api/'),
   // so they went out without a token and got 401.

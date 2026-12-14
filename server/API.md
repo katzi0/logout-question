@@ -11,7 +11,7 @@ Base path: `/api` (same origin as the app; the dev server proxies it to `localho
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/products?q=lamp` | — | `{ query, products: Product[] }`. Empty `q` returns everything. Short queries are slower. |
+| GET | `/api/products?q=lamp` | — | `{ query, products: Product[] }`. Empty `q` returns everything. |
 | GET | `/api/products/:id/reviews` | — | `{ productId, reviews: { author, stars, text }[] }` |
 | GET | `/api/cart` | — | `{ items: { productId, title, price, qty }[], count }` |
 | POST | `/api/cart/items` | `{ productId }` | `201` + the cart. Adds **one** of the product per call. |
