@@ -8,10 +8,6 @@ export interface AddToCartDetail {
   title: string;
 }
 
-/**
- * Any part of the app (product cards, recommendations, the wishlist…) can add to the cart
- * by dispatching a "cart:add" event, without passing callbacks down the tree.
- */
 export function requestAddToCart(detail: AddToCartDetail): void {
   window.dispatchEvent(new CustomEvent<AddToCartDetail>('cart:add', { detail }));
 }

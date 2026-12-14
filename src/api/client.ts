@@ -4,7 +4,6 @@ import { auth } from './auth';
 export function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
 
-  // Never send our token to third-party URLs.
   if (url.startsWith('/api/')) {
     headers.set('Authorization', `Bearer ${auth.accessToken}`);
   }
