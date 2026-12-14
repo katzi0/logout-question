@@ -4,7 +4,6 @@ import { AuthService } from './auth.service';
 
 /** Adds the access token to requests that go to our own API. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  // Never send our token to third-party URLs.
   // FIX (ticket 4): compare the resolved origin and path, not the raw string.
   // The reviews service uses a full URL (http://host/api/...), which failed startsWith('/api/'),
   // so it went out without a token and got 401.
